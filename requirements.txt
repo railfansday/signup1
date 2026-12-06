@@ -1,0 +1,3 @@
+# Optional: app.py runs purely on the Python 3 standard library.
+# PyYAML is optional and used automatically when installed.
+pyyaml>=6.0.1

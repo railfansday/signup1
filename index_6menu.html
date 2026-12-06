@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgribizNetwork - Portal Agribisnis Indonesia</title>
+  <style>
+    :root {
+      --green-900: #14532d;
+      --green-700: #15803d;
+      --green-500: #22c55e;
+      --green-100: #dcfce7;
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: var(--green-900);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: 0.04em;
+      color: #fff;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      color: var(--green-500);
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .nav-auth {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 7px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--green-500);
+      color: #052e16;
+    }
+
+    .btn-primary:hover {
+      background: #4ade80;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #fff;
+      border: 1px solid #86efac;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-dark {
+      background: var(--green-900);
+      color: #fff;
+    }
+
+    .btn-dark:hover {
+      background: var(--green-700);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #14532d 0%, #166534 55%, #15803d 100%);
+      color: #fff;
+      padding: 56px 20px;
+    }
+
+    .hero-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--green-100);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: 36px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0 0 22px;
+      color: #e2fbe8;
+      font-size: 16px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Inline Sign Up Card */
+    .signup-card {
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .signup-card h2 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      color: var(--green-900);
+    }
+
+    .signup-card .sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      font-size: 14px;
+    }
+
+    .form-group input:focus {
+      outline: 2px solid #86efac;
+      border-color: var(--green-700);
+    }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .alert-success {
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    /* Main Content Sections */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--green-900);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--green-100);
+      color: var(--green-900);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 9px;
+      border-radius: 4px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #111827;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Saved Members Panel */
+    .members-box {
+      margin-top: 36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .members-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .members-list li {
+      padding: 10px 12px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Footer */
+    footer {
+      background: #111827;
+      color: #9ca3af;
+      text-align: center;
+      padding: 24px 20px;
+      font-size: 14px;
+      margin-top: 40px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      position: relative;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      background: #f3f4f6;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--green-900);
+      color: #fff;
+    }
+
+    @media (max-width: 960px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+      }
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .menu-toggle {
+        display: inline-block;
+      }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 58px;
+        left: 0;
+        right: 0;
+        background: var(--green-900);
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .nav-links.open {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header dengan 6 Menu Navigasi + Tombol Login & Sign Up -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand">AGRIBIZ<span>NETWORK</span></a>
+
+      <button type="button" class="menu-toggle" aria-label="Buka Menu" onclick="toggleMobileMenu()">&#9776;</button>
+
+      <!-- 6 Menu Utama -->
+      <ul class="nav-links" id="mainMenu">
+        <li><a href="#home" class="active">1. Home</a></li>
+        <li><a href="#agribisnis">2. Agribisnis</a></li>
+        <li><a href="#budidaya">3. Budidaya</a></li>
+        <li><a href="#ekonomi-bisnis">4. Ekonomi Bisnis</a></li>
+        <li><a href="#berita-sekilas">5. Berita Sekilas</a></li>
+        <li><a href="#inspirasi">6. Inspirasi</a></li>
+      </ul>
+
+      <div class="nav-auth" id="navAuthArea">
+        <button type="button" class="btn btn-outline" onclick="openAuthModal('login')">Login</button>
+        <button type="button" class="btn btn-primary" onclick="openAuthModal('signup')">Sign Up</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Menu 1: Home + Form Sign Up langsung -->
+  <section class="hero" id="home">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-badge">Portal Agribisnis Indonesia</span>
+        <h1>Informasi Terkini Agribisnis, Budidaya, dan Ekonomi Pertanian</h1>
+        <p>
+          Jelajahi 6 rubrik utama mulai dari peluang usaha, teknik budidaya modern, hingga analisis pasar agribisnis.
+          Daftar akun member sekarang untuk menyimpan profil dan mengakses konten eksklusif.
+        </p>
+        <div class="hero-actions">
+          <a href="#agribisnis" class="btn btn-primary">Jelajahi Artikel</a>
+          <button type="button" class="btn btn-outline" onclick="openAuthModal('login')">Sudah Punya Akun? Login</button>
+        </div>
+      </div>
+
+      <!-- Form Sign Up -->
+      <div class="signup-card" id="signup">
+        <h2>Daftar Akun (Sign Up)</h2>
+        <p class="sub">Data pendaftaran akan tersimpan otomatis.</p>
+        <div id="inlineAlert" class="alert"></div>
+        <form id="inlineSignupForm" onsubmit="return handleSignup(event, 'inlineAlert')">
+          <div class="form-group">
+            <label for="inlineFullName">Nama Lengkap</label>
+            <input id="inlineFullName" name="full_name" type="text" required minlength="2" placeholder="Contoh: Budi Santoso" />
+          </div>
+          <div class="form-group">
+            <label for="inlineUsername">Username</label>
+            <input id="inlineUsername" name="username" type="text" required pattern="[A-Za-z0-9_.-]{3,30}" placeholder="Contoh: budi_agri" />
+          </div>
+          <div class="form-group">
+            <label for="inlineEmail">Email</label>
+            <input id="inlineEmail" name="email" type="email" required placeholder="nama@email.com" />
+          </div>
+          <div class="form-group">
+            <label for="inlinePassword">Password</label>
+            <input id="inlinePassword" name="password" type="password" required minlength="6" placeholder="Minimal 6 karakter" />
+          </div>
+          <div class="form-group">
+            <label for="inlineConfirm">Konfirmasi Password</label>
+            <input id="inlineConfirm" name="confirm_password" type="password" required minlength="6" placeholder="Ulangi password" />
+          </div>
+          <button type="submit" class="btn btn-dark" style="width:100%;padding:11px;">Daftar Sekarang (Sign Up)</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Konten 6 Menu -->
+  <main class="container">
+    <div class="section-header">
+      <h2>Kanal Utama (6 Menu)</h2>
+      <span style="font-size:14px;color:var(--muted);">Pilih kategori untuk membaca ringkasan rubrik</span>
+    </div>
+
+    <div class="cards-grid">
+      <article class="card" id="agribisnis">
+        <span class="card-tag">Menu 2 &bull; Agribisnis</span>
+        <h3>Transformasi Digital dalam Pertanian Nusantara</h3>
+        <p>Integrasi IoT, sensor lahan, dan manajemen rantai pasok modern untuk meningkatkan efisiensi bisnis pertanian.</p>
+      </article>
+
+      <article class="card" id="budidaya">
+        <span class="card-tag">Menu 3 &bull; Budidaya</span>
+        <h3>Pertanian Vertikal &amp; Teknologi Genomik Tanaman</h3>
+        <p>Solusi budidaya di lahan terbatas perkotaan serta pemanfaatan benih unggul untuk produktivitas berkelanjutan.</p>
+      </article>
+
+      <article class="card" id="ekonomi-bisnis">
+        <span class="card-tag">Menu 4 &bull; Ekonomi Bisnis</span>
+        <h3>Prospek dan Peluang Saham Sektor Agri-Food</h3>
+        <p>Analisis kinerja industri pakan ternak, komoditas unggulan, serta strategi ekspansi pelaku agribisnis nasional.</p>
+      </article>
+
+      <article class="card" id="berita-sekilas">
+        <span class="card-tag">Menu 5 &bull; Berita Sekilas</span>
+        <h3>Update Komoditas, Kebijakan Pangan, dan Ekspor</h3>
+        <p>Rangkuman berita singkat mengenai harga komoditas, regulasi impor-ekspor, serta agenda komunitas agribisnis.</p>
+      </article>
+
+      <article class="card" id="inspirasi">
+        <span class="card-tag">Menu 6 &bull; Inspirasi</span>
+        <h3>Petani Sukses Menggabungkan Kearifan Lokal &amp; Teknologi</h3>
+        <p>Kisah pelaku usaha tani milenial yang membangun kemitraan panen dan pemasaran digital hingga ekspor.</p>
+      </article>
+
+      <article class="card">
+        <span class="card-tag">Member &bull; Sign Up</span>
+        <h3>Gabung Komunitas Member AgribizNetwork</h3>
+        <p>Daftar melalui formulir Sign Up di atas atau klik tombol di pojok kanan atas untuk menyimpan data akun Anda.</p>
+        <button type="button" class="btn btn-primary" onclick="openAuthModal('signup')" style="margin-top:auto;">Buka Form Sign Up</button>
+      </article>
+    </div>
+
+    <!-- Daftar Member Tersimpan -->
+    <section class="members-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h3 style="margin:0;color:var(--green-900);">Data Sign Up Tersimpan</h3>
+          <small id="storageModeHint" style="color:var(--muted);">Mode: mendeteksi server...</small>
+        </div>
+        <button type="button" class="btn btn-dark" onclick="downloadUsersYaml()">Download users.yml</button>
+      </div>
+      <ul class="members-list" id="membersList">
+        <li>Belum ada pendaftar baru di sesi browser ini.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 AgribizNetwork Portal &bull; 6 Menu + Sign Up
+  </footer>
+
+  <!-- Modal Sign Up & Login -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" onclick="closeAuthModal()" aria-label="Tutup">&times;</button>
+      <h2 id="modalTitle" style="margin:0 0 12px;color:var(--green-900);">Akun Member</h2>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabLogin" onclick="switchModalTab('login')">Login</button>
+        <button type="button" class="tab-btn" id="tabSignup" onclick="switchModalTab('signup')">Sign Up</button>
+      </div>
+      <div id="modalAlert" class="alert"></div>
+
+      <form id="modalLoginForm" onsubmit="return handleLogin(event, 'modalAlert')">
+        <div class="form-group">
+          <label for="loginIdentifier">Username atau Email</label>
+          <input id="loginIdentifier" name="identifier" type="text" required placeholder="budi_agri atau budi@email.com" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" required placeholder="Masukkan password" />
+        </div>
+        <button type="submit" class="btn btn-dark" style="width:100%;padding:11px;">Masuk (Login)</button>
+      </form>
+
+      <form id="modalSignupForm" style="display:none" onsubmit="return handleSignup(event, 'modalAlert')">
+        <div class="form-group">
+          <label for="modalFullName">Nama Lengkap</label>
+          <input id="modalFullName" name="full_name" type="text" required minlength="2" placeholder="Nama lengkap" />
+        </div>
+        <div class="form-group">
+          <label for="modalUsername">Username</label>
+          <input id="modalUsername" name="username" type="text" required pattern="[A-Za-z0-9_.-]{3,30}" placeholder="3-30 karakter" />
+        </div>
+        <div class="form-group">
+          <label for="modalEmail">Email</label>
+          <input id="modalEmail" name="email" type="email" required placeholder="nama@email.com" />
+        </div>
+        <div class="form-group">
+          <label for="modalPassword">Password</label>
+          <input id="modalPassword" name="password" type="password" required minlength="6" placeholder="Minimal 6 karakter" />
+        </div>
+        <div class="form-group">
+          <label for="modalConfirm">Konfirmasi Password</label>
+          <input id="modalConfirm" name="confirm_password" type="password" required minlength="6" placeholder="Ulangi password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Daftar (Sign Up)</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "agribiz_local_users_v1";
+    const SESSION_KEY = "agribiz_local_session_v1";
+
+    function toggleMobileMenu() {
+      document.getElementById("mainMenu").classList.toggle("open");
+    }
+
+    function openAuthModal(mode) {
+      document.getElementById("authModal").classList.add("open");
+      switchModalTab(mode || "signup");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
+    }
+
+    function switchModalTab(mode) {
+      const isSignup = mode === "signup";
+      document.getElementById("modalLoginForm").style.display = isSignup ? "none" : "block";
+      document.getElementById("modalSignupForm").style.display = isSignup ? "block" : "none";
+      document.getElementById("tabLogin").classList.toggle("active", !isSignup);
+      document.getElementById("tabSignup").classList.toggle("active", isSignup);
+      hideAlert("modalAlert");
+    }
+
+    function showAlert(elementId, message, isSuccess) {
+      const box = document.getElementById(elementId);
+      box.textContent = message;
+      box.className = "alert show " + (isSuccess ? "alert-success" : "alert-error");
+    }
+
+    function hideAlert(elementId) {
+      const box = document.getElementById(elementId);
+      box.textContent = "";
+      box.className = "alert";
+    }
+
+    function readLocalUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function writeLocalUsers(users) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+    }
+
+    function isServerMode() {
+      return window.location.protocol === "http:" || window.location.protocol === "https:";
+    }
+
+    async function hashLocalPassword(password) {
+      if (window.crypto && window.crypto.subtle) {
+        const bytes = new TextEncoder().encode(password);
+        const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+        return "sha256$" + Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      return "client_hash$" + btoa(unescape(encodeURIComponent(password)));
+    }
+
+    function renderMembers() {
+      const hint = document.getElementById("storageModeHint");
+      const list = document.getElementById("membersList");
+      const users = readLocalUsers();
+      hint.textContent = isServerMode()
+        ? "Terhubung ke server Python (data tersimpan di data/users.yml)"
+        : "Mode file lokal (tersimpan di browser localStorage & dapat diunduh sebagai users.yml)";
+
+      if (!users.length) {
+        list.innerHTML = "<li>Belum ada pendaftar baru di sesi browser ini.</li>";
+        return;
+      }
+
+      list.innerHTML = "";
+      users.forEach((u) => {
+        const li = document.createElement("li");
+        const left = document.createElement("span");
+        left.textContent = `${u.full_name} (@${u.username}) - ${u.email}`;
+        const right = document.createElement("small");
+        right.style.color = "#6b7280";
+        right.textContent = u.created_at || "";
+        li.appendChild(left);
+        li.appendChild(right);
+        list.appendChild(li);
+      });
+    }
+
+    function renderNavUser(user) {
+      const navAuth = document.getElementById("navAuthArea");
+      if (!user) {
+        navAuth.innerHTML = `
+          <button type="button" class="btn btn-outline" onclick="openAuthModal('login')">Login</button>
+          <button type="button" class="btn btn-primary" onclick="openAuthModal('signup')">Sign Up</button>
+        `;
+        return;
+      }
+      navAuth.innerHTML = "";
+      const span = document.createElement("span");
+      span.style.fontSize = "13px";
+      span.textContent = `Halo, ${user.full_name || user.username}`;
+      const logoutBtn = document.createElement("button");
+      logoutBtn.type = "button";
+      logoutBtn.className = "btn btn-outline";
+      logoutBtn.textContent = "Logout";
+      logoutBtn.onclick = handleLogout;
+      navAuth.appendChild(span);
+      navAuth.appendChild(logoutBtn);
+    }
+
+    async function handleSignup(event, alertId) {
+      event.preventDefault();
+      hideAlert(alertId);
+      const data = Object.fromEntries(new FormData(event.target).entries());
+      if (data.password !== data.confirm_password) {
+        showAlert(alertId, "Konfirmasi password tidak cocok.", false);
+        return false;
+      }
+
+      if (isServerMode()) {
+        try {
+          const res = await fetch("/api/signup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          const body = await res.json();
+          if (!res.ok || !body.ok) {
+            showAlert(alertId, body.error || "Sign Up gagal.", false);
+            return false;
+          }
+          const local = readLocalUsers();
+          local.push(body.user);
+          writeLocalUsers(local);
+          renderMembers();
+          renderNavUser(body.user);
+          showAlert(alertId, `Pendaftaran berhasil! Selamat datang, ${body.user.full_name}.`, true);
+          event.target.reset();
+          return false;
+        } catch {
+          // Fallback ke penyimpanan lokal jika endpoint tidak tersedia.
+        }
+      }
+
+      const users = readLocalUsers();
+      const dup = users.find(
+        (u) =>
+          u.username.toLowerCase() === data.username.trim().toLowerCase() ||
+          u.email.toLowerCase() === data.email.trim().toLowerCase()
+      );
+      if (dup) {
+        showAlert(alertId, "Username atau email sudah terdaftar.", false);
+        return false;
+      }
+
+      const newUser = {
+        id: Math.random().toString(16).slice(2, 10),
+        full_name: data.full_name.trim(),
+        username: data.username.trim(),
+        email: data.email.trim().toLowerCase(),
+        password_hash: await hashLocalPassword(data.password),
+        created_at: new Date().toISOString(),
+      };
+      users.push(newUser);
+      writeLocalUsers(users);
+      localStorage.setItem(SESSION_KEY, JSON.stringify(newUser));
+      renderMembers();
+      renderNavUser(newUser);
+      showAlert(alertId, `Pendaftaran berhasil untuk @${newUser.username}!`, true);
+      event.target.reset();
+      return false;
+    }
+
+    async function handleLogin(event, alertId) {
+      event.preventDefault();
+      hideAlert(alertId);
+      const data = Object.fromEntries(new FormData(event.target).entries());
+
+      if (isServerMode()) {
+        try {
+          const res = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          const body = await res.json();
+          if (!res.ok || !body.ok) {
+            showAlert(alertId, body.error || "Login gagal.", false);
+            return false;
+          }
+          renderNavUser(body.user);
+          showAlert(alertId, `Login berhasil! Halo, ${body.user.full_name}.`, true);
+          return false;
+        } catch {
+          // Fallback ke localStorage
+        }
+      }
+
+      const needle = data.identifier.trim().toLowerCase();
+      const pwHash = await hashLocalPassword(data.password);
+      const found = readLocalUsers().find(
+        (u) =>
+          (u.username.toLowerCase() === needle || u.email.toLowerCase() === needle) &&
+          u.password_hash === pwHash
+      );
+      if (!found) {
+        showAlert(alertId, "Username/email atau password salah.", false);
+        return false;
+      }
+      localStorage.setItem(SESSION_KEY, JSON.stringify(found));
+      renderNavUser(found);
+      showAlert(alertId, `Login berhasil! Halo, ${found.full_name}.`, true);
+      return false;
+    }
+
+    async function handleLogout() {
+      if (isServerMode()) {
+        try {
+          await fetch("/logout", { method: "POST" });
+        } catch {
+          // ignore
+        }
+      }
+      localStorage.removeItem(SESSION_KEY);
+      renderNavUser(null);
+    }
+
+    function downloadUsersYaml() {
+      const users = readLocalUsers();
+      let yamlText = "users: []\n";
+      if (users.length) {
+        yamlText = "users:\n" + users.map((u) => (
+          `  - id: ${JSON.stringify(u.id || "")}\n` +
+          `    full_name: ${JSON.stringify(u.full_name || "")}\n` +
+          `    username: ${JSON.stringify(u.username || "")}\n` +
+          `    email: ${JSON.stringify(u.email || "")}\n` +
+          `    password_hash: ${JSON.stringify(u.password_hash || "")}\n` +
+          `    created_at: ${JSON.stringify(u.created_at || "")}`
+        )).join("\n") + "\n";
+      }
+      const blob = new Blob([yamlText], { type: "text/yaml;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "users.yml";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    document.getElementById("authModal").addEventListener("click", function (e) {
+      if (e.target === this) closeAuthModal();
+    });
+
+    (async function init() {
+      renderMembers();
+      if (isServerMode()) {
+        try {
+          const res = await fetch("/api/me");
+          if (res.ok) {
+            const body = await res.json();
+            if (body.ok && body.user) {
+              renderNavUser(body.user);
+              return;
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
+      try {
+        const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (savedSession) renderNavUser(savedSession);
+      } catch {
+        // ignore
+      }
+    })();
+  </script>
+</body>
+</html>

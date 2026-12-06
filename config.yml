@@ -1,0 +1,15 @@
+app:
+  name: "AgribizNetwork Portal"
+  host: "127.0.0.1"
+  port: 5000
+
+storage:
+  users_file: "data/users.yml"
+  template_file: "templates/index_raw.html"
+  secret_file: "data/.session_secret"
+
+auth:
+  session_cookie: "agribiz_session"
+  session_ttl_seconds: 86400
+  min_password_length: 6
+  pbkdf2_iterations: 200000
