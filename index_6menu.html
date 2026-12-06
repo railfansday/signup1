@@ -510,38 +510,51 @@
         </p>
         <div class="hero-actions">
           <a href="#agribisnis" class="btn btn-primary">Jelajahi Artikel</a>
-          <button type="button" class="btn btn-outline" onclick="openAuthModal('login')">Sudah Punya Akun? Login</button>
+          <button type="button" id="heroLoginBtn" class="btn btn-outline" onclick="openAuthModal('login')">Sudah Punya Akun? Login</button>
         </div>
       </div>
 
-      <!-- Form Sign Up -->
+      <!-- Form Sign Up / Kartu Member Saat Sudah Login -->
       <div class="signup-card" id="signup">
-        <h2>Daftar Akun (Sign Up)</h2>
-        <p class="sub">Data pendaftaran akan tersimpan otomatis.</p>
-        <div id="inlineAlert" class="alert"></div>
-        <form id="inlineSignupForm" onsubmit="return handleSignup(event, 'inlineAlert')">
-          <div class="form-group">
-            <label for="inlineFullName">Nama Lengkap</label>
-            <input id="inlineFullName" name="full_name" type="text" required minlength="2" placeholder="Contoh: Budi Santoso" />
+        <div id="signupCardGuest">
+          <h2>Daftar Akun (Sign Up)</h2>
+          <p class="sub">Data pendaftaran akan tersimpan otomatis.</p>
+          <div id="inlineAlert" class="alert"></div>
+          <form id="inlineSignupForm" onsubmit="return handleSignup(event, 'inlineAlert')">
+            <div class="form-group">
+              <label for="inlineFullName">Nama Lengkap</label>
+              <input id="inlineFullName" name="full_name" type="text" required minlength="2" placeholder="Contoh: Budi Santoso" />
+            </div>
+            <div class="form-group">
+              <label for="inlineUsername">Username</label>
+              <input id="inlineUsername" name="username" type="text" required pattern="[A-Za-z0-9_.-]{3,30}" placeholder="Contoh: budi_agri" />
+            </div>
+            <div class="form-group">
+              <label for="inlineEmail">Email</label>
+              <input id="inlineEmail" name="email" type="email" required placeholder="nama@email.com" />
+            </div>
+            <div class="form-group">
+              <label for="inlinePassword">Password</label>
+              <input id="inlinePassword" name="password" type="password" required minlength="6" placeholder="Minimal 6 karakter" />
+            </div>
+            <div class="form-group">
+              <label for="inlineConfirm">Konfirmasi Password</label>
+              <input id="inlineConfirm" name="confirm_password" type="password" required minlength="6" placeholder="Ulangi password" />
+            </div>
+            <button type="submit" class="btn btn-dark" style="width:100%;padding:11px;">Daftar Sekarang (Sign Up)</button>
+          </form>
+        </div>
+
+        <div id="loggedInCard" style="display:none">
+          <h2>Selamat Datang, Member!</h2>
+          <p class="sub">Anda sudah masuk ke akun AgribizNetwork.</p>
+          <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:14px;margin-bottom:16px;font-size:14px;line-height:1.8;">
+            <div><strong>Nama:</strong> <span id="memberName">-</span></div>
+            <div><strong>Username:</strong> <span id="memberUsername">-</span></div>
+            <div><strong>Email:</strong> <span id="memberEmail">-</span></div>
           </div>
-          <div class="form-group">
-            <label for="inlineUsername">Username</label>
-            <input id="inlineUsername" name="username" type="text" required pattern="[A-Za-z0-9_.-]{3,30}" placeholder="Contoh: budi_agri" />
-          </div>
-          <div class="form-group">
-            <label for="inlineEmail">Email</label>
-            <input id="inlineEmail" name="email" type="email" required placeholder="nama@email.com" />
-          </div>
-          <div class="form-group">
-            <label for="inlinePassword">Password</label>
-            <input id="inlinePassword" name="password" type="password" required minlength="6" placeholder="Minimal 6 karakter" />
-          </div>
-          <div class="form-group">
-            <label for="inlineConfirm">Konfirmasi Password</label>
-            <input id="inlineConfirm" name="confirm_password" type="password" required minlength="6" placeholder="Ulangi password" />
-          </div>
-          <button type="submit" class="btn btn-dark" style="width:100%;padding:11px;">Daftar Sekarang (Sign Up)</button>
-        </form>
+          <button type="button" class="btn btn-dark" onclick="handleLogout()" style="width:100%;padding:11px;">Logout</button>
+        </div>
       </div>
     </div>
   </section>
@@ -584,11 +597,11 @@
         <p>Kisah pelaku usaha tani milenial yang membangun kemitraan panen dan pemasaran digital hingga ekspor.</p>
       </article>
 
-      <article class="card">
-        <span class="card-tag">Member &bull; Sign Up</span>
-        <h3>Gabung Komunitas Member AgribizNetwork</h3>
-        <p>Daftar melalui formulir Sign Up di atas atau klik tombol di pojok kanan atas untuk menyimpan data akun Anda.</p>
-        <button type="button" class="btn btn-primary" onclick="openAuthModal('signup')" style="margin-top:auto;">Buka Form Sign Up</button>
+      <article class="card" id="memberPromoCard">
+        <span class="card-tag" id="memberCardTag">Member &bull; Sign Up</span>
+        <h3 id="memberCardTitle">Gabung Komunitas Member AgribizNetwork</h3>
+        <p id="memberCardDesc">Daftar melalui formulir Sign Up di atas atau klik tombol di pojok kanan atas untuk menyimpan data akun Anda.</p>
+        <button type="button" id="memberCardBtn" class="btn btn-primary" onclick="openAuthModal('signup')" style="margin-top:auto;">Buka Form Sign Up</button>
       </article>
     </div>
 
@@ -663,6 +676,7 @@
   <script>
     const STORAGE_KEY = "agribiz_local_users_v1";
     const SESSION_KEY = "agribiz_local_session_v1";
+    let pythonServerActive = false;
 
     function toggleMobileMenu() {
       document.getElementById("mainMenu").classList.toggle("open");
@@ -710,7 +724,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
     }
 
-    function isServerMode() {
+    function isHttpProtocol() {
       return window.location.protocol === "http:" || window.location.protocol === "https:";
     }
 
@@ -727,9 +741,9 @@
       const hint = document.getElementById("storageModeHint");
       const list = document.getElementById("membersList");
       const users = readLocalUsers();
-      hint.textContent = isServerMode()
+      hint.textContent = pythonServerActive
         ? "Terhubung ke server Python (data tersimpan di data/users.yml)"
-        : "Mode file lokal (tersimpan di browser localStorage & dapat diunduh sebagai users.yml)";
+        : "Mode GitHub Pages / statis: data tersimpan di browser (localStorage) & bisa diunduh sebagai users.yml";
 
       if (!users.length) {
         list.innerHTML = "<li>Belum ada pendaftar baru di sesi browser ini.</li>";
@@ -752,13 +766,31 @@
 
     function renderNavUser(user) {
       const navAuth = document.getElementById("navAuthArea");
+      const heroLoginBtn = document.getElementById("heroLoginBtn");
+      const guestCard = document.getElementById("signupCardGuest");
+      const loggedCard = document.getElementById("loggedInCard");
+      const memberTag = document.getElementById("memberCardTag");
+      const memberTitle = document.getElementById("memberCardTitle");
+      const memberDesc = document.getElementById("memberCardDesc");
+      const memberBtn = document.getElementById("memberCardBtn");
+
       if (!user) {
         navAuth.innerHTML = `
           <button type="button" class="btn btn-outline" onclick="openAuthModal('login')">Login</button>
           <button type="button" class="btn btn-primary" onclick="openAuthModal('signup')">Sign Up</button>
         `;
+        heroLoginBtn.style.display = "inline-flex";
+        guestCard.style.display = "block";
+        loggedCard.style.display = "none";
+        memberTag.textContent = "Member • Sign Up";
+        memberTitle.textContent = "Gabung Komunitas Member AgribizNetwork";
+        memberDesc.textContent = "Daftar melalui formulir Sign Up di atas atau klik tombol di pojok kanan atas untuk menyimpan data akun Anda.";
+        memberBtn.textContent = "Buka Form Sign Up";
+        memberBtn.className = "btn btn-primary";
+        memberBtn.onclick = function () { openAuthModal("signup"); };
         return;
       }
+
       navAuth.innerHTML = "";
       const span = document.createElement("span");
       span.style.fontSize = "13px";
@@ -770,6 +802,21 @@
       logoutBtn.onclick = handleLogout;
       navAuth.appendChild(span);
       navAuth.appendChild(logoutBtn);
+
+      heroLoginBtn.style.display = "none";
+      guestCard.style.display = "none";
+      loggedCard.style.display = "block";
+      document.getElementById("memberName").textContent = user.full_name || "-";
+      document.getElementById("memberUsername").textContent = user.username ? `@${user.username}` : "-";
+      document.getElementById("memberEmail").textContent = user.email || "-";
+
+      memberTag.textContent = "Member • Aktif";
+      memberTitle.textContent = `Selamat datang, ${user.full_name || user.username}`;
+      memberDesc.textContent = "Akun Anda sedang aktif. Klik Logout jika ingin mendaftar atau masuk dengan akun lain.";
+      memberBtn.textContent = "Logout Akun";
+      memberBtn.className = "btn btn-dark";
+      memberBtn.onclick = handleLogout;
+      closeAuthModal();
     }
 
     async function handleSignup(event, alertId) {
@@ -781,7 +828,7 @@
         return false;
       }
 
-      if (isServerMode()) {
+      if (pythonServerActive) {
         try {
           const res = await fetch("/api/signup", {
             method: "POST",
@@ -840,7 +887,7 @@
       hideAlert(alertId);
       const data = Object.fromEntries(new FormData(event.target).entries());
 
-      if (isServerMode()) {
+      if (pythonServerActive) {
         try {
           const res = await fetch("/api/login", {
             method: "POST",
@@ -878,7 +925,7 @@
     }
 
     async function handleLogout() {
-      if (isServerMode()) {
+      if (pythonServerActive) {
         try {
           await fetch("/logout", { method: "POST" });
         } catch {
@@ -915,21 +962,26 @@
     });
 
     (async function init() {
-      renderMembers();
-      if (isServerMode()) {
+      if (isHttpProtocol()) {
         try {
           const res = await fetch("/api/me");
-          if (res.ok) {
-            const body = await res.json();
-            if (body.ok && body.user) {
-              renderNavUser(body.user);
-              return;
+          const ct = (res.headers.get("content-type") || "").toLowerCase();
+          if (ct.includes("application/json")) {
+            pythonServerActive = true;
+            if (res.ok) {
+              const body = await res.json();
+              if (body.ok && body.user) {
+                renderMembers();
+                renderNavUser(body.user);
+                return;
+              }
             }
           }
         } catch {
-          // ignore
+          pythonServerActive = false;
         }
       }
+      renderMembers();
       try {
         const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
         if (savedSession) renderNavUser(savedSession);

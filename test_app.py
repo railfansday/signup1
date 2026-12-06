@@ -158,6 +158,8 @@ class AgribizAuthTestCase(unittest.TestCase):
             self.assertIn(label, body)
         self.assertIn("Daftar Akun (Sign Up)", body)
         self.assertIn("openAuthModal('signup')", body)
+        self.assertIn('id="loggedInCard"', body)
+        self.assertIn('id="heroLoginBtn"', body)
 
     def test_signup_saves_to_yaml_and_supports_login_and_logout(self) -> None:
         status, _, raw = self._call(
