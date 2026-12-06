@@ -1,0 +1,479 @@
+name: AgribizNetwork Sign Up & Login
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Aksi yang dijalankan (test / signup / login)"
+        required: true
+        default: "test"
+        type: choice
+        options:
+          - test
+          - signup
+          - login
+      full_name:
+        description: "Nama lengkap (untuk Sign Up)"
+        required: false
+        default: "Budi Agribisnis"
+        type: string
+      username:
+        description: "Username (untuk Sign Up / Login)"
+        required: false
+        default: "budi_agri"
+        type: string
+      email:
+        description: "Email (untuk Sign Up / Login)"
+        required: false
+        default: "budi@example.com"
+        type: string
+      password:
+        description: "Password (minimal 6 karakter, disarankan untuk uji coba saja)"
+        required: false
+        default: "rahasia123"
+        type: string
+      save_to_repo:
+        description: "Commit data/users.yml & output HTML kembali ke repo?"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  agribiz-auth:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Mask sensitive input password
+        shell: bash
+        env:
+          RAW_PASSWORD: ${{ inputs.password }}
+        run: |
+          if [ -n "$RAW_PASSWORD" ]; then
+            echo "::add-mask::$RAW_PASSWORD"
+          fi
+
+      - name: Run combined Python (HTML copy + Sign Up & Login + YAML storage)
+        shell: python
+        env:
+          AG_ACTION: ${{ inputs.action || 'test' }}
+          AG_FULL_NAME: ${{ inputs.full_name || 'Budi Agribisnis' }}
+          AG_USERNAME: ${{ inputs.username || 'budi_agri' }}
+          AG_EMAIL: ${{ inputs.email || 'budi@example.com' }}
+          AG_PASSWORD: ${{ inputs.password || 'rahasia123' }}
+        run: |
+          import base64
+          from datetime import datetime, timezone
+          import hashlib
+          import hmac
+          import html
+          import http.cookies
+          import io
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import secrets
+          import threading
+          import time
+          import urllib.parse
+          import urllib.request
+
+          ROOT = Path.cwd()
+          TEMPLATE_PATH = ROOT / "templates" / "index_raw.html"
+          OUTPUT_HTML_PATH = ROOT / "output" / "index_with_auth.html"
+          USERS_YAML_PATH = ROOT / "data" / "users.yml"
+          SECRET_PATH = ROOT / "data" / ".session_secret"
+          SOURCE_URL = "https://agribiznetwork.com/"
+
+          USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,30}$")
+          EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+          COOKIE_NAME = "agribiz_session"
+
+          def parse_scalar(raw):
+              val = raw.strip()
+              if not val or val in ("null", "~"):
+                  return None
+              if val == "[]":
+                  return []
+              if val == "true":
+                  return True
+              if val == "false":
+                  return False
+              if val.startswith('"') and val.endswith('"') and len(val) >= 2:
+                  try:
+                      return json.loads(val)
+                  except ValueError:
+                      return val[1:-1]
+              if val.startswith("'") and val.endswith("'") and len(val) >= 2:
+                  return val[1:-1].replace("''", "'")
+              if re.fullmatch(r"-?\d+", val):
+                  return int(val)
+              return val
+
+          def dump_scalar(val):
+              if val is None:
+                  return "null"
+              if isinstance(val, bool):
+                  return "true" if val else "false"
+              if isinstance(val, int):
+                  return str(val)
+              if val == []:
+                  return "[]"
+              return json.dumps(str(val), ensure_ascii=False)
+
+          def load_yaml(text):
+              root = {}
+              section = None
+              item = None
+              for raw_line in text.splitlines():
+                  if not raw_line.strip() or raw_line.lstrip().startswith("#"):
+                      continue
+                  indent = len(raw_line) - len(raw_line.lstrip(" "))
+                  stripped = raw_line.strip()
+                  if indent == 0 and ":" in stripped:
+                      k, v = [p.strip() for p in stripped.split(":", 1)]
+                      item = None
+                      if v == "":
+                          root[k] = {}
+                          section = k
+                      else:
+                          root[k] = parse_scalar(v)
+                          section = None
+                      continue
+                  if section is None:
+                      continue
+                  if stripped.startswith("- "):
+                      if not isinstance(root.get(section), list):
+                          root[section] = []
+                      item = {}
+                      root[section].append(item)
+                      rest = stripped[2:].strip()
+                      if ":" in rest:
+                          k, v = [p.strip() for p in rest.split(":", 1)]
+                          item[k] = parse_scalar(v)
+                      continue
+                  if ":" in stripped:
+                      k, v = [p.strip() for p in stripped.split(":", 1)]
+                      if item is not None and indent >= 4:
+                          item[k] = parse_scalar(v)
+                      elif isinstance(root.get(section), dict):
+                          root[section][k] = parse_scalar(v)
+              return root
+
+          def dump_yaml(data):
+              lines = []
+              for key, val in data.items():
+                  if isinstance(val, list):
+                      if not val:
+                          lines.append(f"{key}: []")
+                          continue
+                      lines.append(f"{key}:")
+                      for entry in val:
+                          if isinstance(entry, dict) and entry:
+                              items = list(entry.items())
+                              fk, fv = items[0]
+                              lines.append(f"  - {fk}: {dump_scalar(fv)}")
+                              for sk, sv in items[1:]:
+                                  lines.append(f"    {sk}: {dump_scalar(sv)}")
+                  elif isinstance(val, dict):
+                      lines.append(f"{key}:")
+                      for sk, sv in val.items():
+                          lines.append(f"  {sk}: {dump_scalar(sv)}")
+                  else:
+                      lines.append(f"{key}: {dump_scalar(val)}")
+              return "\n".join(lines) + "\n"
+
+          class YamlUserStore:
+              def __init__(self, path):
+                  self.path = path
+                  self._lock = threading.Lock()
+                  self.path.parent.mkdir(parents=True, exist_ok=True)
+                  if not self.path.exists():
+                      self._write({"users": []})
+
+              def _read(self):
+                  data = load_yaml(self.path.read_text(encoding="utf-8"))
+                  if not isinstance(data.get("users"), list):
+                      return {"users": []}
+                  return data
+
+              def _write(self, data):
+                  tmp = self.path.with_suffix(".yml.tmp")
+                  tmp.write_text(dump_yaml(data), encoding="utf-8")
+                  os.replace(tmp, self.path)
+
+              def list_users(self):
+                  with self._lock:
+                      return list(self._read()["users"])
+
+              def find(self, identifier):
+                  needle = identifier.strip().lower()
+                  if not needle:
+                      return None
+                  with self._lock:
+                      for u in self._read()["users"]:
+                          if str(u.get("username", "")).lower() == needle or str(u.get("email", "")).lower() == needle:
+                              return dict(u)
+                  return None
+
+              def create(self, full_name, username, email, pw_hash):
+                  with self._lock:
+                      data = self._read()
+                      for u in data["users"]:
+                          if str(u.get("username", "")).lower() == username.lower():
+                              return None, "Username sudah terdaftar."
+                          if str(u.get("email", "")).lower() == email.lower():
+                              return None, "Email sudah terdaftar."
+                      rec = {
+                          "id": secrets.token_hex(8),
+                          "full_name": full_name,
+                          "username": username,
+                          "email": email.lower(),
+                          "password_hash": pw_hash,
+                          "created_at": datetime.now(timezone.utc).isoformat(),
+                      }
+                      data["users"].append(rec)
+                      self._write(data)
+                      return dict(rec), None
+
+          def hash_password(password, iterations=200_000):
+              salt = secrets.token_bytes(16)
+              digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
+              return f"pbkdf2_sha256${iterations}${salt.hex()}${digest.hex()}"
+
+          def verify_password(password, encoded):
+              parts = encoded.split("$")
+              if len(parts) != 4 or parts[0] != "pbkdf2_sha256":
+                  return False
+              try:
+                  iters = int(parts[1])
+                  salt = bytes.fromhex(parts[2])
+                  expected = bytes.fromhex(parts[3])
+              except ValueError:
+                  return False
+              actual = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iters)
+              return hmac.compare_digest(actual, expected)
+
+          def ensure_source_html():
+              if TEMPLATE_PATH.exists() and TEMPLATE_PATH.stat().st_size > 1000:
+                  return TEMPLATE_PATH.read_text(encoding="utf-8", errors="replace")
+              TEMPLATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+              req = urllib.request.Request(SOURCE_URL, headers={"User-Agent": "Mozilla/5.0"})
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  raw = resp.read().decode("utf-8", errors="replace")
+              TEMPLATE_PATH.write_text(raw, encoding="utf-8")
+              return raw
+
+          def inject_signup_login_html(raw_html):
+              cleaned = raw_html.replace(
+                  'fetch("/wp-content/plugins/litespeed-cache/guest.vary.php"',
+                  'Promise.resolve({reload:"no"}) && false && fetch("/wp-content/plugins/litespeed-cache/guest.vary.php"',
+              )
+              bar_and_modal = """
+          <style id="ag-auth-styles">
+            .ag-auth-bar{background:#14532d;color:#fff;font-family:Lato,sans-serif;font-size:14px;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:99990}
+            .ag-btn{border:none;border-radius:6px;padding:7px 15px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+            .ag-btn-primary{background:#22c55e;color:#052e16}
+            .ag-btn-outline{background:transparent;color:#fff;border:1px solid #86efac}
+            .ag-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:99998;padding:16px}
+            .ag-modal-backdrop.open{display:flex}
+            .ag-modal-card{background:#fff;color:#1f2937;width:100%;max-width:420px;border-radius:10px;padding:24px;font-family:Lato,sans-serif;position:relative}
+            .ag-form-group{margin-bottom:12px}
+            .ag-form-group label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+            .ag-form-group input{width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #d1d5db;border-radius:6px}
+          </style>
+          <div class="ag-auth-bar" id="ag-auth-bar">
+            <div><strong>AGRIBIZNETWORK</strong> &bull; Member Portal</div>
+            <div style="display:flex;gap:10px">
+              <button type="button" class="ag-btn ag-btn-outline" onclick="agOpenAuth('login')">Login</button>
+              <button type="button" class="ag-btn ag-btn-primary" onclick="agOpenAuth('signup')">Sign Up</button>
+            </div>
+          </div>
+          <div class="ag-modal-backdrop" id="agAuthModal">
+            <div class="ag-modal-card">
+              <button type="button" onclick="agCloseAuth()" style="position:absolute;top:10px;right:14px;background:none;border:none;font-size:22px;cursor:pointer">&times;</button>
+              <h2 style="margin:0 0 12px;color:#14532d">Akun AgribizNetwork</h2>
+              <form id="agLoginForm" method="post" action="/login">
+                <div class="ag-form-group"><label>Username / Email</label><input name="identifier" required></div>
+                <div class="ag-form-group"><label>Password</label><input name="password" type="password" required></div>
+                <button type="submit" class="ag-btn ag-btn-primary" style="width:100%;padding:10px">Login</button>
+              </form>
+              <form id="agSignupForm" method="post" action="/signup" style="display:none">
+                <div class="ag-form-group"><label>Nama Lengkap</label><input name="full_name" required></div>
+                <div class="ag-form-group"><label>Username</label><input name="username" required></div>
+                <div class="ag-form-group"><label>Email</label><input name="email" type="email" required></div>
+                <div class="ag-form-group"><label>Password</label><input name="password" type="password" required minlength="6"></div>
+                <div class="ag-form-group"><label>Konfirmasi Password</label><input name="confirm_password" type="password" required minlength="6"></div>
+                <button type="submit" class="ag-btn ag-btn-primary" style="width:100%;padding:10px">Daftar (Sign Up)</button>
+              </form>
+            </div>
+          </div>
+          <script>
+            function agOpenAuth(m){document.getElementById('agAuthModal').classList.add('open');document.getElementById('agLoginForm').style.display=m==='signup'?'none':'block';document.getElementById('agSignupForm').style.display=m==='signup'?'block':'none';}
+            function agCloseAuth(){document.getElementById('agAuthModal').classList.remove('open');}
+          </script>
+          """
+              m = re.search(r"<body[^>]*>", cleaned, flags=re.IGNORECASE)
+              if m:
+                  return cleaned[:m.end()] + bar_and_modal + cleaned[m.end():]
+              return bar_and_modal + cleaned
+
+          def create_wsgi_app(store, secret):
+              def app(environ, start_response):
+                  method = environ.get("REQUEST_METHOD", "GET").upper()
+                  path = environ.get("PATH_INFO", "/") or "/"
+                  try:
+                      length = int(environ.get("CONTENT_LENGTH") or 0)
+                  except ValueError:
+                      length = 0
+                  raw = environ["wsgi.input"].read(length).decode("utf-8", errors="replace") if length > 0 else ""
+                  payload = json.loads(raw) if "application/json" in environ.get("CONTENT_TYPE", "").lower() and raw else {}
+
+                  if path == "/" and method == "GET":
+                      body = OUTPUT_HTML_PATH.read_text(encoding="utf-8").encode("utf-8")
+                      start_response("200 OK", [("Content-Type", "text/html; charset=utf-8")])
+                      return [body]
+                  if path == "/api/signup" and method == "POST":
+                      full_name = str(payload.get("full_name", "")).strip()
+                      username = str(payload.get("username", "")).strip()
+                      email = str(payload.get("email", "")).strip().lower()
+                      password = str(payload.get("password", ""))
+                      if len(full_name) < 2 or not USERNAME_RE.match(username) or not EMAIL_RE.match(email) or len(password) < 6:
+                          start_response("400 Bad Request", [("Content-Type", "application/json")])
+                          return [json.dumps({"ok": False, "error": "Input tidak valid."}).encode("utf-8")]
+                      user, err = store.create(full_name, username, email, hash_password(password, 10000))
+                      if err or not user:
+                          start_response("400 Bad Request", [("Content-Type", "application/json")])
+                          return [json.dumps({"ok": False, "error": err}).encode("utf-8")]
+                      tok = base64.urlsafe_b64encode(json.dumps({"u": username, "exp": int(time.time()) + 3600}).encode()).decode()
+                      sig = hmac.new(secret, tok.encode(), hashlib.sha256).hexdigest()
+                      c = http.cookies.SimpleCookie()
+                      c[COOKIE_NAME] = f"{tok}.{sig}"
+                      c[COOKIE_NAME]["path"] = "/"
+                      start_response("201 Created", [("Content-Type", "application/json"), ("Set-Cookie", c[COOKIE_NAME].OutputString())])
+                      return [json.dumps({"ok": True, "username": user["username"]}).encode("utf-8")]
+                  if path == "/api/login" and method == "POST":
+                      u = store.find(str(payload.get("identifier", "")))
+                      if not u or not verify_password(str(payload.get("password", "")), str(u.get("password_hash", ""))):
+                          start_response("401 Unauthorized", [("Content-Type", "application/json")])
+                          return [json.dumps({"ok": False, "error": "Login gagal."}).encode("utf-8")]
+                      start_response("200 OK", [("Content-Type", "application/json")])
+                      return [json.dumps({"ok": True, "username": u["username"]}).encode("utf-8")]
+                  start_response("404 Not Found", [("Content-Type", "text/plain")])
+                  return [b"Not Found"]
+              return app
+
+          def call_wsgi(app, method, path, data=None):
+              body = json.dumps(data).encode("utf-8") if data is not None else b""
+              env = {
+                  "REQUEST_METHOD": method,
+                  "PATH_INFO": path,
+                  "QUERY_STRING": "",
+                  "CONTENT_LENGTH": str(len(body)),
+                  "CONTENT_TYPE": "application/json" if data is not None else "",
+                  "wsgi.input": io.BytesIO(body),
+              }
+              cap = {}
+              def sr(status, headers, exc_info=None):
+                  cap["status"] = int(status.split(" ", 1)[0])
+              resp = b"".join(app(env, sr)).decode("utf-8")
+              return cap["status"], resp
+
+          raw_html = ensure_source_html()
+          OUTPUT_HTML_PATH.parent.mkdir(parents=True, exist_ok=True)
+          OUTPUT_HTML_PATH.write_text(inject_signup_login_html(raw_html), encoding="utf-8")
+
+          action = os.environ.get("AG_ACTION", "test").strip().lower()
+          if action == "test":
+              tmp_yaml = ROOT / "data" / "_ci_test_users.yml"
+              if tmp_yaml.exists():
+                  tmp_yaml.unlink()
+              test_store = YamlUserStore(tmp_yaml)
+              wsgi = create_wsgi_app(test_store, secrets.token_bytes(32))
+              s1, h1 = call_wsgi(wsgi, "GET", "/")
+              assert s1 == 200 and "agOpenAuth('signup')" in h1, "Homepage injection failed"
+              s2, r2 = call_wsgi(wsgi, "POST", "/api/signup", {
+                  "full_name": os.environ["AG_FULL_NAME"],
+                  "username": os.environ["AG_USERNAME"],
+                  "email": os.environ["AG_EMAIL"],
+                  "password": os.environ["AG_PASSWORD"],
+              })
+              assert s2 == 201 and json.loads(r2)["ok"], f"Signup failed: {r2}"
+              s3, r3 = call_wsgi(wsgi, "POST", "/api/login", {
+                  "identifier": os.environ["AG_EMAIL"],
+                  "password": os.environ["AG_PASSWORD"],
+              })
+              assert s3 == 200 and json.loads(r3)["ok"], f"Login failed: {r3}"
+              saved = load_yaml(tmp_yaml.read_text(encoding="utf-8"))
+              assert len(saved["users"]) == 1
+              tmp_yaml.unlink()
+              # Ensure real data/users.yml also exists for artifacts.
+              YamlUserStore(USERS_YAML_PATH)
+              summary = f"CI Test PASSED: Sign Up + Login + YAML storage verified ({len(YamlUserStore(USERS_YAML_PATH).list_users())} saved users)."
+          elif action == "signup":
+              store = YamlUserStore(USERS_YAML_PATH)
+              wsgi = create_wsgi_app(store, secrets.token_bytes(32))
+              status, resp = call_wsgi(wsgi, "POST", "/api/signup", {
+                  "full_name": os.environ["AG_FULL_NAME"],
+                  "username": os.environ["AG_USERNAME"],
+                  "email": os.environ["AG_EMAIL"],
+                  "password": os.environ["AG_PASSWORD"],
+              })
+              if status != 201:
+                  raise SystemExit(f"Sign Up gagal ({status}): {resp}")
+              summary = f"Sign Up berhasil untuk @{os.environ['AG_USERNAME']} -> tersimpan di data/users.yml."
+          elif action == "login":
+              store = YamlUserStore(USERS_YAML_PATH)
+              wsgi = create_wsgi_app(store, secrets.token_bytes(32))
+              ident = os.environ["AG_USERNAME"] or os.environ["AG_EMAIL"]
+              status, resp = call_wsgi(wsgi, "POST", "/api/login", {
+                  "identifier": ident,
+                  "password": os.environ["AG_PASSWORD"],
+              })
+              if status != 200:
+                  raise SystemExit(f"Login gagal ({status}): {resp}")
+              summary = f"Login berhasil untuk {ident}."
+          else:
+              raise SystemExit(f"Unknown action: {action}")
+
+          print(summary)
+          summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_file:
+              total = len(YamlUserStore(USERS_YAML_PATH).list_users())
+              with open(summary_file, "a", encoding="utf-8") as sf:
+                  sf.write(f"### AgribizNetwork Auth Result\n\n- {summary}\n- Total user tersimpan di `data/users.yml`: **{total}**\n")
+
+      - name: Upload saved YAML & HTML artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: agribiz-auth-output
+          path: |
+            data/users.yml
+            output/index_with_auth.html
+
+      - name: Commit data/users.yml to repository (optional)
+        if: github.event_name == 'workflow_dispatch' && inputs.save_to_repo
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/users.yml output/index_with_auth.html templates/index_raw.html
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update saved users.yml and auth HTML"
+            git push
+          else
+            echo "Tidak ada perubahan untuk di-commit."
+          fi
