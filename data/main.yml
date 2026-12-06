@@ -1,0 +1,7 @@
+users:
+- id: a3737ed301767e13
+  full_name: slamet albarkah
+  username: slametalbarkah
+  email: slametalbarkah@gmail.com
+  password_hash: pbkdf2_sha256$200000$69d188402d0b4e49e4c3e5b0af6cca8f$8731eddd0f5cdd0179c94a8cb5b44205ab26f71d57da26d2d29a0775dbd0bf1a
+  created_at: '2026-12-06T07:02:19.268431+00:00'
