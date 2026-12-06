@@ -6,7 +6,9 @@
   <title>AgribizNetwork - Portal Agribisnis Indonesia</title>
   <style>
     :root {
+      --green-950: #052e16;
       --green-900: #14532d;
+      --green-800: #166534;
       --green-700: #15803d;
       --green-500: #22c55e;
       --green-100: #dcfce7;
@@ -40,17 +42,17 @@
       position: sticky;
       top: 0;
       z-index: 1000;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
     }
 
     .nav-inner {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 12px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
     }
 
     .brand {
@@ -70,7 +72,7 @@
       list-style: none;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       margin: 0;
       padding: 0;
     }
@@ -78,9 +80,9 @@
     .nav-links a {
       color: #e5e7eb;
       text-decoration: none;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 6px;
       transition: background 0.15s, color 0.15s;
       white-space: nowrap;
@@ -88,7 +90,7 @@
 
     .nav-links a:hover,
     .nav-links a.active {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.18);
       color: #fff;
     }
 
@@ -118,9 +120,14 @@
       transform: translateY(1px);
     }
 
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+
     .btn-primary {
       background: var(--green-500);
-      color: #052e16;
+      color: var(--green-950);
     }
 
     .btn-primary:hover {
@@ -146,6 +153,16 @@
       background: var(--green-700);
     }
 
+    .btn-light {
+      background: #f3f4f6;
+      color: var(--text);
+      border: 1px solid #d1d5db;
+    }
+
+    .btn-light:hover {
+      background: #e5e7eb;
+    }
+
     .menu-toggle {
       display: none;
       background: transparent;
@@ -159,16 +176,17 @@
 
     /* Hero */
     .hero {
-      background: linear-gradient(135deg, #14532d 0%, #166534 55%, #15803d 100%);
+      background: radial-gradient(circle at top right, #22c55e33, transparent 45%),
+        linear-gradient(135deg, #14532d 0%, #166534 55%, #15803d 100%);
       color: #fff;
       padding: 56px 20px;
     }
 
     .hero-inner {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
+      grid-template-columns: 1.2fr 0.95fr;
       gap: 32px;
       align-items: center;
     }
@@ -198,19 +216,34 @@
       font-size: 16px;
     }
 
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: #dcfce7;
+    }
+
+    .hero-stats div {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 7px 12px;
+      border-radius: 8px;
+    }
+
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
     }
 
-    /* Inline Sign Up Card */
+    /* Inline Sign Up / Logged In Card */
     .signup-card {
       background: var(--surface);
       color: var(--text);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 24px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.24);
     }
 
     .signup-card h2 {
@@ -236,6 +269,12 @@
       margin-bottom: 4px;
     }
 
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
     .form-group input {
       width: 100%;
       padding: 9px 11px;
@@ -244,9 +283,47 @@
       font-size: 14px;
     }
 
+    .input-wrap input {
+      padding-right: 64px;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 8px;
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+    }
+
     .form-group input:focus {
       outline: 2px solid #86efac;
       border-color: var(--green-700);
+    }
+
+    .pw-meter {
+      height: 5px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .pw-meter-bar {
+      height: 100%;
+      width: 0%;
+      transition: width 0.2s, background 0.2s;
+    }
+
+    .pw-meter-text {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      display: block;
     }
 
     .alert {
@@ -273,9 +350,30 @@
       border: 1px solid #bbf7d0;
     }
 
+    .member-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .avatar-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--green-900);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
     /* Main Content Sections */
     .container {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 40px 20px;
     }
@@ -283,18 +381,61 @@
     .section-header {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 14px;
+      margin-bottom: 18px;
       border-bottom: 2px solid var(--border);
-      padding-bottom: 10px;
+      padding-bottom: 12px;
     }
 
     .section-header h2 {
       margin: 0;
       font-size: 24px;
       color: var(--green-900);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #374151;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill:hover,
+    .pill.active {
+      background: var(--green-900);
+      border-color: var(--green-900);
+      color: #fff;
+    }
+
+    .search-box {
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      min-width: 240px;
+      background: #fff;
     }
 
     .cards-grid {
@@ -306,12 +447,18 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
     }
 
     .card-tag {
@@ -339,19 +486,28 @@
       color: var(--muted);
     }
 
+    .card-actions {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     /* Saved Members Panel */
     .members-box {
       margin-top: 36px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
     }
 
     .members-list {
       list-style: none;
       padding: 0;
-      margin: 12px 0 0;
+      margin: 14px 0 0;
       display: grid;
       gap: 8px;
     }
@@ -360,12 +516,34 @@
       padding: 10px 12px;
       background: #f9fafb;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 14px;
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--green-900);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      z-index: 3000;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show {
+      display: flex;
     }
 
     /* Footer */
@@ -382,7 +560,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.62);
       display: none;
       align-items: center;
       justify-content: center;
@@ -398,10 +576,12 @@
       background: #fff;
       border-radius: 12px;
       width: 100%;
-      max-width: 420px;
+      max-width: 460px;
       padding: 24px;
       position: relative;
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .modal-close {
@@ -436,7 +616,7 @@
       color: #fff;
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 980px) {
       .hero-inner {
         grid-template-columns: 1fr;
       }
@@ -470,6 +650,9 @@
       .hero h1 {
         font-size: 28px;
       }
+      .search-box {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -483,12 +666,12 @@
 
       <!-- 6 Menu Utama -->
       <ul class="nav-links" id="mainMenu">
-        <li><a href="#home" class="active">1. Home</a></li>
-        <li><a href="#agribisnis">2. Agribisnis</a></li>
-        <li><a href="#budidaya">3. Budidaya</a></li>
-        <li><a href="#ekonomi-bisnis">4. Ekonomi Bisnis</a></li>
-        <li><a href="#berita-sekilas">5. Berita Sekilas</a></li>
-        <li><a href="#inspirasi">6. Inspirasi</a></li>
+        <li><a href="#home" class="active" data-nav="home">1. Home</a></li>
+        <li><a href="#agribisnis" data-nav="agribisnis">2. Agribisnis</a></li>
+        <li><a href="#budidaya" data-nav="budidaya">3. Budidaya</a></li>
+        <li><a href="#ekonomi-bisnis" data-nav="ekonomi-bisnis">4. Ekonomi Bisnis</a></li>
+        <li><a href="#berita-sekilas" data-nav="berita-sekilas">5. Berita Sekilas</a></li>
+        <li><a href="#inspirasi" data-nav="inspirasi">6. Inspirasi</a></li>
       </ul>
 
       <div class="nav-auth" id="navAuthArea">
@@ -498,7 +681,7 @@
     </div>
   </header>
 
-  <!-- Menu 1: Home + Form Sign Up langsung -->
+  <!-- Menu 1: Home + Form Sign Up / Member Card -->
   <section class="hero" id="home">
     <div class="hero-inner">
       <div>
@@ -506,10 +689,15 @@
         <h1>Informasi Terkini Agribisnis, Budidaya, dan Ekonomi Pertanian</h1>
         <p>
           Jelajahi 6 rubrik utama mulai dari peluang usaha, teknik budidaya modern, hingga analisis pasar agribisnis.
-          Daftar akun member sekarang untuk menyimpan profil dan mengakses konten eksklusif.
+          Daftar akun member sekarang untuk menyimpan profil dan artikel favorit Anda.
         </p>
+        <div class="hero-stats">
+          <div><strong>6</strong> Rubrik Utama</div>
+          <div><strong id="heroMemberCount">0</strong> Member Terdaftar</div>
+          <div><strong id="heroBookmarkCount">0</strong> Artikel Tersimpan</div>
+        </div>
         <div class="hero-actions">
-          <a href="#agribisnis" class="btn btn-primary">Jelajahi Artikel</a>
+          <a href="#kanal" class="btn btn-primary">Jelajahi Artikel</a>
           <button type="button" id="heroLoginBtn" class="btn btn-outline" onclick="openAuthModal('login')">Sudah Punya Akun? Login</button>
         </div>
       </div>
@@ -527,7 +715,7 @@
             </div>
             <div class="form-group">
               <label for="inlineUsername">Username</label>
-              <input id="inlineUsername" name="username" type="text" required pattern="[A-Za-z0-9_.-]{3,30}" placeholder="Contoh: budi_agri" />
+              <input id="inlineUsername" name="username" type="text" required pattern="[A-Za-z0-9_.\-]{3,30}" placeholder="Contoh: budi_agri" />
             </div>
             <div class="form-group">
               <label for="inlineEmail">Email</label>
@@ -535,73 +723,124 @@
             </div>
             <div class="form-group">
               <label for="inlinePassword">Password</label>
-              <input id="inlinePassword" name="password" type="password" required minlength="6" placeholder="Minimal 6 karakter" />
+              <div class="input-wrap">
+                <input id="inlinePassword" name="password" type="password" required minlength="6" placeholder="Minimal 6 karakter" oninput="updatePasswordMeter(this.value)" />
+                <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('inlinePassword', this)">Lihat</button>
+              </div>
+              <div class="pw-meter"><div class="pw-meter-bar" id="pwMeterBar"></div></div>
+              <span class="pw-meter-text" id="pwMeterText">Gunakan kombinasi huruf &amp; angka (min. 6 karakter)</span>
             </div>
             <div class="form-group">
               <label for="inlineConfirm">Konfirmasi Password</label>
-              <input id="inlineConfirm" name="confirm_password" type="password" required minlength="6" placeholder="Ulangi password" />
+              <div class="input-wrap">
+                <input id="inlineConfirm" name="confirm_password" type="password" required minlength="6" placeholder="Ulangi password" />
+                <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('inlineConfirm', this)">Lihat</button>
+              </div>
             </div>
             <button type="submit" class="btn btn-dark" style="width:100%;padding:11px;">Daftar Sekarang (Sign Up)</button>
           </form>
         </div>
 
         <div id="loggedInCard" style="display:none">
-          <h2>Selamat Datang, Member!</h2>
-          <p class="sub">Anda sudah masuk ke akun AgribizNetwork.</p>
+          <div class="member-header">
+            <div class="avatar-circle" id="memberAvatar">M</div>
+            <div>
+              <h2 style="margin:0;">Selamat Datang, Member!</h2>
+              <p class="sub" style="margin:2px 0 0;">Akun Anda aktif di AgribizNetwork.</p>
+            </div>
+          </div>
           <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:14px;margin-bottom:16px;font-size:14px;line-height:1.8;">
             <div><strong>Nama:</strong> <span id="memberName">-</span></div>
             <div><strong>Username:</strong> <span id="memberUsername">-</span></div>
             <div><strong>Email:</strong> <span id="memberEmail">-</span></div>
+            <div><strong>Artikel Disimpan:</strong> <span id="memberBookmarks">0</span></div>
           </div>
-          <button type="button" class="btn btn-dark" onclick="handleLogout()" style="width:100%;padding:11px;">Logout</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="#kanal" class="btn btn-primary" style="flex:1;">Baca Artikel</a>
+            <button type="button" class="btn btn-dark" onclick="handleLogout()" style="flex:1;">Logout</button>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Konten 6 Menu -->
-  <main class="container">
+  <main class="container" id="kanal">
     <div class="section-header">
       <h2>Kanal Utama (6 Menu)</h2>
-      <span style="font-size:14px;color:var(--muted);">Pilih kategori untuk membaca ringkasan rubrik</span>
+      <span style="font-size:14px;color:var(--muted);">Filter kategori atau cari artikel agribisnis</span>
     </div>
 
-    <div class="cards-grid">
-      <article class="card" id="agribisnis">
+    <div class="toolbar">
+      <div class="filter-pills" id="categoryFilter">
+        <button type="button" class="pill active" onclick="filterCategory('all', this)">Semua</button>
+        <button type="button" class="pill" onclick="filterCategory('agribisnis', this)">Agribisnis</button>
+        <button type="button" class="pill" onclick="filterCategory('budidaya', this)">Budidaya</button>
+        <button type="button" class="pill" onclick="filterCategory('ekonomi-bisnis', this)">Ekonomi Bisnis</button>
+        <button type="button" class="pill" onclick="filterCategory('berita-sekilas', this)">Berita Sekilas</button>
+        <button type="button" class="pill" onclick="filterCategory('inspirasi', this)">Inspirasi</button>
+      </div>
+      <input type="search" id="articleSearch" class="search-box" placeholder="Cari topik artikel..." oninput="applyFilters()" />
+    </div>
+
+    <div class="cards-grid" id="cardsGrid">
+      <article class="card" id="agribisnis" data-category="agribisnis">
         <span class="card-tag">Menu 2 &bull; Agribisnis</span>
         <h3>Transformasi Digital dalam Pertanian Nusantara</h3>
-        <p>Integrasi IoT, sensor lahan, dan manajemen rantai pasok modern untuk meningkatkan efisiensi bisnis pertanian.</p>
+        <p>Integrasi IoT, sensor kelembapan lahan, dan manajemen rantai pasok modern untuk meningkatkan efisiensi bisnis pertanian.</p>
+        <div class="card-actions">
+          <button type="button" class="btn btn-dark btn-sm" onclick="openArticle('agribisnis')">Baca Ringkasan</button>
+          <button type="button" class="btn btn-light btn-sm" onclick="toggleBookmark('agribisnis', this)">Simpan</button>
+        </div>
       </article>
 
-      <article class="card" id="budidaya">
+      <article class="card" id="budidaya" data-category="budidaya">
         <span class="card-tag">Menu 3 &bull; Budidaya</span>
         <h3>Pertanian Vertikal &amp; Teknologi Genomik Tanaman</h3>
-        <p>Solusi budidaya di lahan terbatas perkotaan serta pemanfaatan benih unggul untuk produktivitas berkelanjutan.</p>
+        <p>Solusi budidaya di lahan terbatas perkotaan serta pemanfaatan benih unggul untuk produktivitas panen berkelanjutan.</p>
+        <div class="card-actions">
+          <button type="button" class="btn btn-dark btn-sm" onclick="openArticle('budidaya')">Baca Ringkasan</button>
+          <button type="button" class="btn btn-light btn-sm" onclick="toggleBookmark('budidaya', this)">Simpan</button>
+        </div>
       </article>
 
-      <article class="card" id="ekonomi-bisnis">
+      <article class="card" id="ekonomi-bisnis" data-category="ekonomi-bisnis">
         <span class="card-tag">Menu 4 &bull; Ekonomi Bisnis</span>
         <h3>Prospek dan Peluang Saham Sektor Agri-Food</h3>
         <p>Analisis kinerja industri pakan ternak, komoditas unggulan, serta strategi ekspansi pelaku agribisnis nasional.</p>
+        <div class="card-actions">
+          <button type="button" class="btn btn-dark btn-sm" onclick="openArticle('ekonomi-bisnis')">Baca Ringkasan</button>
+          <button type="button" class="btn btn-light btn-sm" onclick="toggleBookmark('ekonomi-bisnis', this)">Simpan</button>
+        </div>
       </article>
 
-      <article class="card" id="berita-sekilas">
+      <article class="card" id="berita-sekilas" data-category="berita-sekilas">
         <span class="card-tag">Menu 5 &bull; Berita Sekilas</span>
         <h3>Update Komoditas, Kebijakan Pangan, dan Ekspor</h3>
-        <p>Rangkuman berita singkat mengenai harga komoditas, regulasi impor-ekspor, serta agenda komunitas agribisnis.</p>
+        <p>Rangkuman berita singkat mengenai pergerakan harga komoditas, regulasi ekspor-impor, serta agenda komunitas agribisnis.</p>
+        <div class="card-actions">
+          <button type="button" class="btn btn-dark btn-sm" onclick="openArticle('berita-sekilas')">Baca Ringkasan</button>
+          <button type="button" class="btn btn-light btn-sm" onclick="toggleBookmark('berita-sekilas', this)">Simpan</button>
+        </div>
       </article>
 
-      <article class="card" id="inspirasi">
+      <article class="card" id="inspirasi" data-category="inspirasi">
         <span class="card-tag">Menu 6 &bull; Inspirasi</span>
         <h3>Petani Sukses Menggabungkan Kearifan Lokal &amp; Teknologi</h3>
-        <p>Kisah pelaku usaha tani milenial yang membangun kemitraan panen dan pemasaran digital hingga ekspor.</p>
+        <p>Kisah pelaku usaha tani milenial yang membangun kemitraan panen dan pemasaran digital hingga pasar ekspor.</p>
+        <div class="card-actions">
+          <button type="button" class="btn btn-dark btn-sm" onclick="openArticle('inspirasi')">Baca Ringkasan</button>
+          <button type="button" class="btn btn-light btn-sm" onclick="toggleBookmark('inspirasi', this)">Simpan</button>
+        </div>
       </article>
 
-      <article class="card" id="memberPromoCard">
+      <article class="card" id="memberPromoCard" data-category="all">
         <span class="card-tag" id="memberCardTag">Member &bull; Sign Up</span>
         <h3 id="memberCardTitle">Gabung Komunitas Member AgribizNetwork</h3>
         <p id="memberCardDesc">Daftar melalui formulir Sign Up di atas atau klik tombol di pojok kanan atas untuk menyimpan data akun Anda.</p>
-        <button type="button" id="memberCardBtn" class="btn btn-primary" onclick="openAuthModal('signup')" style="margin-top:auto;">Buka Form Sign Up</button>
+        <div class="card-actions">
+          <button type="button" id="memberCardBtn" class="btn btn-primary btn-sm" onclick="openAuthModal('signup')">Buka Form Sign Up</button>
+        </div>
       </article>
     </div>
 
@@ -612,7 +851,10 @@
           <h3 style="margin:0;color:var(--green-900);">Data Sign Up Tersimpan</h3>
           <small id="storageModeHint" style="color:var(--muted);">Mode: mendeteksi server...</small>
         </div>
-        <button type="button" class="btn btn-dark" onclick="downloadUsersYaml()">Download users.yml</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-dark btn-sm" onclick="downloadUsersYaml()">Download users.yml</button>
+          <button type="button" class="btn btn-light btn-sm" onclick="downloadUsersJson()">Export JSON</button>
+        </div>
       </div>
       <ul class="members-list" id="membersList">
         <li>Belum ada pendaftar baru di sesi browser ini.</li>
@@ -621,7 +863,7 @@
   </main>
 
   <footer>
-    &copy; 2026 AgribizNetwork Portal &bull; 6 Menu + Sign Up
+    &copy; 2026 AgribizNetwork Portal &bull; 6 Menu + Sign Up &amp; Login
   </footer>
 
   <!-- Modal Sign Up & Login -->
@@ -642,7 +884,10 @@
         </div>
         <div class="form-group">
           <label for="loginPassword">Password</label>
-          <input id="loginPassword" name="password" type="password" required placeholder="Masukkan password" />
+          <div class="input-wrap">
+            <input id="loginPassword" name="password" type="password" required placeholder="Masukkan password" />
+            <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('loginPassword', this)">Lihat</button>
+          </div>
         </div>
         <button type="submit" class="btn btn-dark" style="width:100%;padding:11px;">Masuk (Login)</button>
       </form>
@@ -654,7 +899,7 @@
         </div>
         <div class="form-group">
           <label for="modalUsername">Username</label>
-          <input id="modalUsername" name="username" type="text" required pattern="[A-Za-z0-9_.-]{3,30}" placeholder="3-30 karakter" />
+          <input id="modalUsername" name="username" type="text" required pattern="[A-Za-z0-9_.\-]{3,30}" placeholder="3-30 karakter" />
         </div>
         <div class="form-group">
           <label for="modalEmail">Email</label>
@@ -662,24 +907,199 @@
         </div>
         <div class="form-group">
           <label for="modalPassword">Password</label>
-          <input id="modalPassword" name="password" type="password" required minlength="6" placeholder="Minimal 6 karakter" />
+          <div class="input-wrap">
+            <input id="modalPassword" name="password" type="password" required minlength="6" placeholder="Minimal 6 karakter" />
+            <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('modalPassword', this)">Lihat</button>
+          </div>
         </div>
         <div class="form-group">
           <label for="modalConfirm">Konfirmasi Password</label>
-          <input id="modalConfirm" name="confirm_password" type="password" required minlength="6" placeholder="Ulangi password" />
+          <div class="input-wrap">
+            <input id="modalConfirm" name="confirm_password" type="password" required minlength="6" placeholder="Ulangi password" />
+            <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('modalConfirm', this)">Lihat</button>
+          </div>
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Daftar (Sign Up)</button>
       </form>
     </div>
   </div>
 
+  <!-- Modal Baca Artikel -->
+  <div class="modal-backdrop" id="articleModal" role="dialog" aria-modal="true" aria-labelledby="articleTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" onclick="closeArticleModal()" aria-label="Tutup">&times;</button>
+      <span class="card-tag" id="articleCategoryTag">Rubrik</span>
+      <h2 id="articleTitle" style="margin:10px 0;color:var(--green-900);font-size:22px;">Judul Artikel</h2>
+      <p id="articleBody" style="color:#374151;font-size:14.5px;line-height:1.7;margin:0 0 18px;"></p>
+      <button type="button" class="btn btn-dark" onclick="closeArticleModal()" style="width:100%;">Tutup</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
   <script>
     const STORAGE_KEY = "agribiz_local_users_v1";
     const SESSION_KEY = "agribiz_local_session_v1";
+    const BOOKMARK_KEY = "agribiz_bookmarks_v1";
     let pythonServerActive = false;
+    let activeCategory = "all";
+
+    const ARTICLES = {
+      "agribisnis": {
+        tag: "Menu 2 • Agribisnis",
+        title: "Transformasi Digital dalam Pertanian Nusantara",
+        body: "Digitalisasi sektor agribisnis membantu petani dan pelaku usaha memantau kondisi tanah secara real-time, memprediksi kebutuhan pupuk dan irigasi, serta menghubungkan hasil panen langsung ke pasar melalui platform distribusi terintegrasi."
+      },
+      "budidaya": {
+        tag: "Menu 3 • Budidaya",
+        title: "Pertanian Vertikal & Teknologi Genomik Tanaman",
+        body: "Pertanian vertikal memaksimalkan lahan sempit di area perkotaan dengan sistem hidroponik dan pencahayaan terkendali. Dikombinasikan dengan riset benih unggul, hasil panen dapat meningkat lebih stabil sepanjang tahun."
+      },
+      "ekonomi-bisnis": {
+        tag: "Menu 4 • Ekonomi Bisnis",
+        title: "Prospek dan Peluang Saham Sektor Agri-Food",
+        body: "Permintaan protein hewani dan pangan olahan terus tumbuh. Perusahaan agri-food terintegrasi memanfaatkan efisiensi pakan, kemitraan peternak, dan hilirisasi produk untuk menjaga margin keuntungan di tengah fluktuasi bahan baku."
+      },
+      "berita-sekilas": {
+        tag: "Menu 5 • Berita Sekilas",
+        title: "Update Komoditas, Kebijakan Pangan, dan Ekspor",
+        body: "Pelaku agribisnis terus memantau stabilitas harga gabah, jagung, serta peluang ekspor komoditas perkebunan. Sinergi antara koperasi tani, perbankan, dan eksportir menjadi kunci menjaga ketahanan pangan nasional."
+      },
+      "inspirasi": {
+        tag: "Menu 6 • Inspirasi",
+        title: "Petani Sukses Menggabungkan Kearifan Lokal & Teknologi",
+        body: "Generasi petani muda membuktikan bahwa pertanian modern bisa sangat menguntungkan. Dengan pencatatan panen berbasis data dan pemasaran digital, produk lokal mampu menembus pasar ritel modern dan ekspor."
+      }
+    };
+
+    function showToast(message) {
+      const box = document.getElementById("toastBox");
+      box.textContent = message;
+      box.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.remove("show"), 3200);
+    }
 
     function toggleMobileMenu() {
       document.getElementById("mainMenu").classList.toggle("open");
+    }
+
+    function setActiveNav(navId) {
+      document.querySelectorAll("#mainMenu a").forEach((a) => {
+        a.classList.toggle("active", a.dataset.nav === navId);
+      });
+    }
+
+    document.querySelectorAll("#mainMenu a").forEach((link) => {
+      link.addEventListener("click", () => {
+        setActiveNav(link.dataset.nav);
+        document.getElementById("mainMenu").classList.remove("open");
+      });
+    });
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      btn.textContent = isHidden ? "Sembunyi" : "Lihat";
+    }
+
+    function updatePasswordMeter(val) {
+      const bar = document.getElementById("pwMeterBar");
+      const text = document.getElementById("pwMeterText");
+      if (!val) {
+        bar.style.width = "0%";
+        text.textContent = "Gunakan kombinasi huruf & angka (min. 6 karakter)";
+        return;
+      }
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      if (score <= 2) {
+        bar.style.width = "35%";
+        bar.style.background = "#ef4444";
+        text.textContent = "Kekuatan password: Lemah";
+      } else if (score <= 3) {
+        bar.style.width = "70%";
+        bar.style.background = "#f59e0b";
+        text.textContent = "Kekuatan password: Sedang";
+      } else {
+        bar.style.width = "100%";
+        bar.style.background = "#22c55e";
+        text.textContent = "Kekuatan password: Kuat";
+      }
+    }
+
+    function filterCategory(category, btn) {
+      activeCategory = category;
+      document.querySelectorAll("#categoryFilter .pill").forEach((p) => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (category !== "all") setActiveNav(category);
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = (document.getElementById("articleSearch").value || "").trim().toLowerCase();
+      document.querySelectorAll("#cardsGrid .card").forEach((card) => {
+        const cat = card.dataset.category || "all";
+        const catMatch = activeCategory === "all" || cat === activeCategory || cat === "all";
+        const textMatch = !q || card.textContent.toLowerCase().includes(q);
+        card.style.display = catMatch && textMatch ? "flex" : "none";
+      });
+    }
+
+    function openArticle(key) {
+      const art = ARTICLES[key];
+      if (!art) return;
+      document.getElementById("articleCategoryTag").textContent = art.tag;
+      document.getElementById("articleTitle").textContent = art.title;
+      document.getElementById("articleBody").textContent = art.body;
+      document.getElementById("articleModal").classList.add("open");
+    }
+
+    function closeArticleModal() {
+      document.getElementById("articleModal").classList.remove("open");
+    }
+
+    function readBookmarks() {
+      try {
+        return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function syncBookmarkUI() {
+      const saved = readBookmarks();
+      document.getElementById("heroBookmarkCount").textContent = String(saved.length);
+      const memberBookmarks = document.getElementById("memberBookmarks");
+      if (memberBookmarks) memberBookmarks.textContent = String(saved.length);
+      document.querySelectorAll("#cardsGrid .card[data-category]").forEach((card) => {
+        const key = card.id;
+        const btn = card.querySelector("button[onclick^='toggleBookmark']");
+        if (!btn) return;
+        const isSaved = saved.includes(key);
+        btn.textContent = isSaved ? "Tersimpan" : "Simpan";
+        btn.className = isSaved ? "btn btn-primary btn-sm" : "btn btn-light btn-sm";
+      });
+    }
+
+    function toggleBookmark(key) {
+      const saved = readBookmarks();
+      const idx = saved.indexOf(key);
+      if (idx >= 0) {
+        saved.splice(idx, 1);
+        showToast("Artikel dihapus dari daftar simpan.");
+      } else {
+        saved.push(key);
+        showToast("Artikel disimpan ke daftar bacaan.");
+      }
+      localStorage.setItem(BOOKMARK_KEY, JSON.stringify(saved));
+      syncBookmarkUI();
     }
 
     function openAuthModal(mode) {
@@ -741,6 +1161,7 @@
       const hint = document.getElementById("storageModeHint");
       const list = document.getElementById("membersList");
       const users = readLocalUsers();
+      document.getElementById("heroMemberCount").textContent = String(users.length);
       hint.textContent = pythonServerActive
         ? "Terhubung ke server Python (data tersimpan di data/users.yml)"
         : "Mode GitHub Pages / statis: data tersimpan di browser (localStorage) & bisa diunduh sebagai users.yml";
@@ -786,7 +1207,7 @@
         memberTitle.textContent = "Gabung Komunitas Member AgribizNetwork";
         memberDesc.textContent = "Daftar melalui formulir Sign Up di atas atau klik tombol di pojok kanan atas untuk menyimpan data akun Anda.";
         memberBtn.textContent = "Buka Form Sign Up";
-        memberBtn.className = "btn btn-primary";
+        memberBtn.className = "btn btn-primary btn-sm";
         memberBtn.onclick = function () { openAuthModal("signup"); };
         return;
       }
@@ -806,6 +1227,9 @@
       heroLoginBtn.style.display = "none";
       guestCard.style.display = "none";
       loggedCard.style.display = "block";
+      const displayName = String(user.full_name || user.username || "M").trim();
+      const initials = displayName.split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "M";
+      document.getElementById("memberAvatar").textContent = initials;
       document.getElementById("memberName").textContent = user.full_name || "-";
       document.getElementById("memberUsername").textContent = user.username ? `@${user.username}` : "-";
       document.getElementById("memberEmail").textContent = user.email || "-";
@@ -814,7 +1238,7 @@
       memberTitle.textContent = `Selamat datang, ${user.full_name || user.username}`;
       memberDesc.textContent = "Akun Anda sedang aktif. Klik Logout jika ingin mendaftar atau masuk dengan akun lain.";
       memberBtn.textContent = "Logout Akun";
-      memberBtn.className = "btn btn-dark";
+      memberBtn.className = "btn btn-dark btn-sm";
       memberBtn.onclick = handleLogout;
       closeAuthModal();
     }
@@ -845,8 +1269,9 @@
           writeLocalUsers(local);
           renderMembers();
           renderNavUser(body.user);
-          showAlert(alertId, `Pendaftaran berhasil! Selamat datang, ${body.user.full_name}.`, true);
+          showToast(`Pendaftaran berhasil! Selamat datang, ${body.user.full_name}.`);
           event.target.reset();
+          updatePasswordMeter("");
           return false;
         } catch {
           // Fallback ke penyimpanan lokal jika endpoint tidak tersedia.
@@ -877,8 +1302,9 @@
       localStorage.setItem(SESSION_KEY, JSON.stringify(newUser));
       renderMembers();
       renderNavUser(newUser);
-      showAlert(alertId, `Pendaftaran berhasil untuk @${newUser.username}!`, true);
+      showToast(`Pendaftaran berhasil untuk @${newUser.username}!`);
       event.target.reset();
+      updatePasswordMeter("");
       return false;
     }
 
@@ -900,7 +1326,7 @@
             return false;
           }
           renderNavUser(body.user);
-          showAlert(alertId, `Login berhasil! Halo, ${body.user.full_name}.`, true);
+          showToast(`Login berhasil! Halo, ${body.user.full_name}.`);
           return false;
         } catch {
           // Fallback ke localStorage
@@ -920,7 +1346,7 @@
       }
       localStorage.setItem(SESSION_KEY, JSON.stringify(found));
       renderNavUser(found);
-      showAlert(alertId, `Login berhasil! Halo, ${found.full_name}.`, true);
+      showToast(`Login berhasil! Halo, ${found.full_name}.`);
       return false;
     }
 
@@ -933,7 +1359,19 @@
         }
       }
       localStorage.removeItem(SESSION_KEY);
+      hideAlert("inlineAlert");
+      hideAlert("modalAlert");
       renderNavUser(null);
+      showToast("Anda telah logout.");
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
     }
 
     function downloadUsersYaml() {
@@ -949,20 +1387,24 @@
           `    created_at: ${JSON.stringify(u.created_at || "")}`
         )).join("\n") + "\n";
       }
-      const blob = new Blob([yamlText], { type: "text/yaml;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "users.yml";
-      a.click();
-      URL.revokeObjectURL(a.href);
+      triggerDownload("users.yml", yamlText, "text/yaml;charset=utf-8");
+    }
+
+    function downloadUsersJson() {
+      const users = readLocalUsers();
+      triggerDownload("users.json", JSON.stringify({ users }, null, 2), "application/json;charset=utf-8");
     }
 
     document.getElementById("authModal").addEventListener("click", function (e) {
       if (e.target === this) closeAuthModal();
     });
+    document.getElementById("articleModal").addEventListener("click", function (e) {
+      if (e.target === this) closeArticleModal();
+    });
 
     (async function init() {
-      if (isHttpProtocol()) {
+      syncBookmarkUI();
+      if (isHttpProtocol() && !window.location.hostname.endsWith(".github.io")) {
         try {
           const res = await fetch("/api/me");
           const ct = (res.headers.get("content-type") || "").toLowerCase();
